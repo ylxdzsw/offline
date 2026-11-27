@@ -31,6 +31,7 @@
             chess: 'Chess',
             reversi: 'Reversi',
             checkers: 'English Draughts',
+            chinesecheckers: 'Chinese Checkers',
             backgammon: 'Backgammon',
             huarong: 'Huarong Dao',
             sliding: 'Sliding Puzzle',
@@ -49,6 +50,7 @@
             chessDesc: 'Full orthodox chess, including castling, en passant, and promotion.',
             reversiDesc: 'Surround, flip, and outscore a mobility-aware on-device opponent.',
             checkersDesc: 'Chain compulsory jumps, crown kings, and outplay an on-device opponent.',
+            chinesecheckersDesc: 'Chain long jumps and race your marbles across a six-pointed star.',
             backgammonDesc: 'Race, hit, double, and bear off through a complete five-point match.',
             huarongDesc: 'Slide Cao Cao through the gate in the classic Three Kingdoms puzzle.',
             slidingDesc: 'Order numbered tiles across 3×3, classic 4×4, or 5×5 boards.',
@@ -104,6 +106,14 @@
             xiangqiPiecePBlack: 'black soldier',
             blackStone: 'black stone',
             whiteStone: 'white stone',
+            chinesecheckersSize: 'Board',
+            chinesecheckersSmall: 'Small',
+            chinesecheckersStandard: 'Standard',
+            chinesecheckersAtGoal: 'Marbles in the goal camps',
+            chinesecheckersJade: 'jade marble',
+            chinesecheckersCoral: 'coral marble',
+            chinesecheckersDestination: 'Choose a highlighted destination',
+            chinesecheckersDrawRepetition: 'Draw by threefold repetition',
             goBoardSize: 'Board',
             goPass: 'Pass',
             goResign: 'Resign',
@@ -425,6 +435,7 @@
             chess: '国际象棋',
             reversi: '黑白棋',
             checkers: '英式跳棋',
+            chinesecheckers: '中国跳棋',
             backgammon: '西洋双陆棋',
             huarong: '华容道',
             sliding: '数字华容道',
@@ -443,6 +454,7 @@
             chessDesc: '完整国际象棋规则，包含王车易位、吃过路兵和升变。',
             reversiDesc: '包围并翻转棋子，与重视行动力的本地电脑对弈。',
             checkersDesc: '强制吃子、连续跳吃并升王，与本地电脑对弈。',
+            chinesecheckersDesc: '在六角星棋盘上连续飞跳，抢先把棋子送到对面。',
             backgammonDesc: '掷骰、击子、加倍并收棋，完成一场五分制比赛。',
             huarongDesc: '移动三国人物方块，帮助曹操从底部出口脱困。',
             slidingDesc: '在 3×3、经典 4×4 或 5×5 棋盘上依次排好数字方块。',
@@ -498,6 +510,14 @@
             xiangqiPiecePBlack: '黑卒',
             blackStone: '黑子',
             whiteStone: '白子',
+            chinesecheckersSize: '棋盘',
+            chinesecheckersSmall: '小型',
+            chinesecheckersStandard: '标准',
+            chinesecheckersAtGoal: '已到达目标区的棋子',
+            chinesecheckersJade: '绿棋',
+            chinesecheckersCoral: '红棋',
+            chinesecheckersDestination: '请选择亮起的落点',
+            chinesecheckersDrawRepetition: '三次重复局面——和棋',
             goBoardSize: '棋盘',
             goPass: '停一手',
             goResign: '认输',
@@ -924,6 +944,19 @@
                     'Rings mark captures and a double ring marks a king. Undo takes back a full turn.',
                 ],
             },
+            chinesecheckers: {
+                intro: 'Race the jade marbles from the bottom point of the star to the opposite camp. You move first.',
+                rules: [
+                    'Select one of your marbles, then tap a marked hole to move there.',
+                    'Step to a neighboring hole, or chain jumps over other marbles without capturing them.',
+                    'Fill every hole in the opposite camp with your own marbles to win.',
+                ],
+                tips: [
+                    'Use either color as a jumping bridge; leave yourself a second landing beyond the first.',
+                    'Move your backmost marbles before the middle of the board clears.',
+                    'A well-placed marble can open a long route for either player on the next turn.',
+                ],
+            },
             backgammon: {
                 intro: 'Race fifteen light checkers home through a five-point match against the on-device opponent.',
                 rules: [
@@ -1158,6 +1191,19 @@
                     '推进前先检查：对手是否能用一次强制吃子反击。',
                     '适当保留底线防守，避免对方轻易升王。',
                     '圆环表示吃子，双重内环表示王棋；“悔棋”会撤销一个完整回合。',
+                ],
+            },
+            chinesecheckers: {
+                intro: '你执绿棋先行，将棋子从六角星下方的营地移到正对面的目标区。',
+                rules: [
+                    '点选一枚绿棋，再点一个亮起的空孔。',
+                    '可以走到相邻空孔，也可以连续跳过其他棋子；跳过的棋子不被吃掉。',
+                    '率先用己方棋子填满对面的目标区即获胜。',
+                ],
+                tips: [
+                    '两种颜色的棋子都能用来搭桥，最好在第一跳后还有下一跳的落点。',
+                    '趁棋盘中央还有棋子可借力，先把落在后面的棋子送出去。',
+                    '一枚摆得好的棋子可能为双方打开一条长跳路线。',
                 ],
             },
             backgammon: {
@@ -1595,6 +1641,34 @@
                             'The game draws when the identical position with the same side to move appears a third time, or under the 40-move rule after forty moves by each side without a capture or man move.',
                             'Highlighted pieces can move; dots mark quiet landings and rings mark compulsory capture landings. During a multi-jump, the board previews each landing and permits only the same piece to continue.',
                             'Difficulty controls the on-device opponent. Undo normally removes your complete move and the opponent’s reply; progress saves automatically for offline play.',
+                        ],
+                    },
+                ],
+            },
+            chinesecheckers: {
+                visual: 'The jade marble first jumps over a coral marble with one empty hole on either side, then turns and jumps an adjacent marble. Neither bridge marble moves.',
+                sections: [
+                    {
+                        title: 'The board and your turn',
+                        items: [
+                            'Standard has 121 holes and ten marbles per side. Small has 73 holes and six per side. The two sides start in opposite points of the star.',
+                            'You move first. Each turn moves one marble: either a single step to an adjacent empty hole or one or more hops. You cannot combine a step with a hop.',
+                        ],
+                    },
+                    {
+                        title: 'Symmetric jumps',
+                        items: [
+                            'A hop crosses exactly one marble of either color in a straight line. There must be the same number of empty holes before and after that marble, plus an empty landing hole. That number may be zero.',
+                            'After landing, you may stop or jump again with the same marble, in any of the six directions. Nothing is captured, and a turn cannot end where it began.',
+                            'The dots show all legal destinations. Choose the final landing directly; the board shows one legal route there.',
+                        ],
+                    },
+                    {
+                        title: 'Winning and draws',
+                        items: [
+                            'The first player to fill the opposite starting triangle entirely with their own marbles wins. An enemy marble still in that triangle does not count toward the win.',
+                            'The third occurrence of the same position with the same player to move is a draw. If the player to move has no legal move, the lower total distance to the goal tip wins; equal totals draw.',
+                            'Progress saves on this device. Undo takes back your latest move and the computer reply, if it has played one.',
                         ],
                     },
                 ],
@@ -2166,6 +2240,34 @@
                             '轮到同一方走棋的完全相同局面第三次出现时判和；若双方各走四十步都没有吃子，也没有普通棋子移动，则按四十回合规则判和。',
                             '亮起的棋子可以移动；圆点表示普通落点，圆环表示强制吃子的落点。连续跳吃时，棋盘会预览每次落点，并只允许同一枚棋子继续。',
                             '难度控制本地电脑强度；通常“悔棋”会撤销你的完整一步和电脑回应，进度会自动保存在本机，可离线继续。',
+                        ],
+                    },
+                ],
+            },
+            chinesecheckers: {
+                visual: '绿棋先隔着一个空孔跳过红棋，越过红棋后再隔一个空孔落下；随后转向，跳过相邻的棋子。被跳过的棋子留在原处。',
+                sections: [
+                    {
+                        title: '棋盘与回合',
+                        items: [
+                            '标准棋盘有 121 个孔，每方 10 枚棋子；小型棋盘有 73 个孔，每方 6 枚。双方从六角星相对的两个营地出发。',
+                            '你先走。每回合只移动一枚棋子：走一格到相邻空孔，或跳跃一次或多次。走一格后不能接着跳。',
+                        ],
+                    },
+                    {
+                        title: '对称跳跃',
+                        items: [
+                            '每一跳沿直线跨过一枚棋子，不限颜色。被跳棋子前后间隔的空孔数必须相等（可以为零），落点也必须为空。',
+                            '落地后可停下，也可用同一枚棋子沿六个方向之一继续跳。跳过的棋子不移除，整回合不能停在起点。',
+                            '亮点表示合法落点，可以直接选择最终落点，棋盘会显示一条合法路线。',
+                        ],
+                    },
+                    {
+                        title: '胜负与和棋',
+                        items: [
+                            '率先用己方棋子填满对面起始三角区的一方获胜。留在目标区里的对方棋子不计入。',
+                            '同一局面（包括轮到哪一方）第三次出现即和棋。若轮到的一方无棋可走，则所有棋子距目标尖端的总距离较短者获胜；相同则和棋。',
+                            '进度保存在本机。“悔棋”撤销你最近的一步，以及随后电脑已走的一步。',
                         ],
                     },
                 ],

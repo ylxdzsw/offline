@@ -47,6 +47,7 @@ test('gallery grid logos stay centered and contained', async ({page}) => {
         'article[data-game="sudoku"] .preview > span',
         'article[data-game="go"] .preview > span',
         'article[data-game="doushouqi"] .preview > span',
+        'article[data-game="chinesecheckers"] .preview > span',
         'article[data-game="huarong"] .preview > span',
         'article[data-game="sliding"] .preview > span',
         'article[data-game="rubiks"] .preview > span',
@@ -110,7 +111,8 @@ test('language preference persists across pages without changing their URLs', as
     await expect(page.locator('offline-shell offline-drawer a[href*="xiangqi.html"]')).toHaveAttribute('href', /xiangqi\.html$/)
     await expect(page.locator('offline-shell offline-drawer a[href*="go.html"]')).toHaveAttribute('href', /go\.html$/)
     await expect(page.locator('offline-shell offline-drawer a[href*="reversi.html"]')).toHaveAttribute('href', /reversi\.html$/)
-    await expect(page.locator('offline-shell offline-drawer a[href*="checkers.html"]')).toHaveAttribute('href', /checkers\.html$/)
+    await expect(page.locator('offline-shell offline-drawer a[href="./checkers.html"]')).toHaveText('英式跳棋')
+    await expect(page.locator('offline-shell offline-drawer a[href="./chinesecheckers.html"]')).toHaveText('中国跳棋')
     await expect(page.locator('offline-shell offline-drawer a[href*="backgammon.html"]')).toHaveAttribute('href', /backgammon\.html$/)
     await expect(page.locator('offline-shell offline-drawer a[href*="huarong.html"]')).toHaveAttribute('href', /huarong\.html$/)
     await page.locator('offline-shell offline-drawer a[href*="xiangqi.html"]').click()
@@ -2030,6 +2032,48 @@ test('completed games show a board-level human win treatment only for wins', asy
     expect(backgammon.matchWin.text).toBeTruthy()
     expect(backgammon.matchWin.match).toBe(true)
     expect(backgammon.lossHasWin).toBe(false)
+})
+
+test('Chinese Checkers loads from the gallery and plays, saves, and undoes a chained jump offline', async ({context, page}) => {
+    await page.goto('/index.html')
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await context.setOffline(true)
+    await page.locator('article[data-game="chinesecheckers"] a').click()
+    const game = page.locator('chinesecheckers-game')
+    await expect(game.locator('.spot')).toHaveCount(121)
+    await expect(game.locator('.human-count')).toHaveText('0/10')
+    await game.locator('.size [data-value="small"]').click()
+    await expect(game.locator('.spot')).toHaveCount(73)
+    await game.locator('.difficulty').selectOption('easy')
+
+    await game.evaluate(element => {
+        const board = Array(73).fill(0)
+        for (const index of [0, 65, 66, 70, 71, 72]) board[index] = element.engine.HUMAN
+        for (const index of [3, 27, 42, 43, 44, 45]) board[index] = element.engine.AI
+        element.state.board = board
+        element.render()
+    })
+    const origin = game.locator('.spot[data-index="0"]')
+    const destination = game.locator('.spot[data-index="35"]')
+    await origin.press('Enter')
+    await expect(destination).toHaveClass(/destination/)
+    await destination.press('Enter')
+    await expect.poll(() => game.evaluate(element => element.state.history.length)).toBe(2)
+    expect(await game.evaluate(element => element.state.history[0].move.path)).toEqual([18, 35])
+
+    await page.reload()
+    await expect(game.locator('.board')).toHaveAttribute('data-size', 'small')
+    await expect(destination.locator('.piece')).toHaveClass(/human/)
+    await game.locator('.undo').click()
+    await expect(origin.locator('.piece')).toHaveClass(/human/)
+    await expect(game.locator('.undo')).toBeDisabled()
+
+    await page.locator('offline-shell .menu-btn').click()
+    await page.locator('offline-shell [data-value="zh"]').click()
+    await expect(page.locator('offline-shell h1')).toHaveText('中国跳棋')
+    await page.locator('offline-shell .guide-btn').click()
+    await expect(page.locator('offline-shell .rule-group')).toHaveCount(3)
+    await expect.poll(() => page.locator('offline-shell .guide-image').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
 })
 
 test('the installed app reloads and navigates completely offline', async ({browser}) => {

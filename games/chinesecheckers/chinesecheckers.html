@@ -1,0 +1,464 @@
+<style>
+    [data-theme="dark"] chinesecheckers-game { --cc-wood: #45372b; --cc-star: #514239; --cc-groove: #cea982; --cc-route: #abf0da; }
+</style>
+<template id="chinesecheckers-template">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        :host { display: block; max-width: 424px; margin-inline: auto; color: var(--ink); }
+        .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-bottom: 9px; }
+        .setup, .actions { display: flex; gap: 6px; align-items: end; }
+        .setup { flex-wrap: wrap; }
+        .control { display: grid; gap: 3px; color: var(--ink-muted); font-size: .69rem; font-weight: 650; }
+        .size { width: 126px; }
+        select, .action {
+            min-height: 40px; padding: 0 9px; border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm); color: var(--ink); background: var(--bg-surface); font: inherit;
+        }
+        select { font-size: .84rem; }
+        .action { font-size: .82rem; font-weight: 650; }
+        .action:disabled { opacity: .42; }
+        .warning, .status { margin: 0; text-align: center; }
+        .warning { margin-block: 6px; color: var(--danger); font-size: .77rem; }
+        .status {
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            min-height: 36px; margin-bottom: 8px; padding: 5px 8px; border-radius: var(--radius-sm);
+            background: var(--status-bg); color: var(--status-ink); font-size: .84rem; font-weight: 700;
+        }
+        .status.thinking::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: race-pulse .8s alternate infinite; }
+        @keyframes race-pulse { to { opacity: .25; } }
+        .retry { display: block; width: 100%; margin-bottom: 8px; }
+        [hidden] { display: none; }
+        .field {
+            --jade: #2d8776; --coral: #b64b42; --wood: var(--cc-wood, #f4dfbd);
+            --groove: var(--cc-groove, #986f4c); --route: var(--cc-route, #125c51);
+            position: relative; border: 1px solid color-mix(in srgb, var(--groove) 58%, var(--wood));
+            border-radius: var(--radius-md); background: radial-gradient(ellipse at 50% 24%, var(--wood), color-mix(in srgb, var(--wood) 86%, var(--groove)));
+            box-shadow: var(--shadow-soft); user-select: none; touch-action: manipulation;
+        }
+        .field svg { display: block; width: 100%; height: auto; pointer-events: none; }
+        .star { fill: var(--cc-star, #f7e6cd); stroke: var(--groove); stroke-width: .08; }
+        .camp { opacity: .24; }
+        .human-camp { fill: var(--jade); }
+        .ai-camp { fill: var(--coral); }
+        .lines { fill: none; stroke: var(--groove); stroke-opacity: .44; stroke-width: .045; }
+        .route { fill: none; stroke: var(--route); stroke-width: .15; stroke-dasharray: .25 .24; stroke-linecap: round; opacity: .72; }
+        .route.preview { opacity: 1; stroke-width: .22; }
+        .spots { position: absolute; inset: 0; }
+        .spot {
+            position: absolute; display: grid; place-items: center; padding: 0; border: 0;
+            width: var(--spot-size); aspect-ratio: 1; transform: translate(-50%, -50%);
+            border-radius: 50%; background: transparent; touch-action: manipulation;
+        }
+        .spot:focus-visible { z-index: 3; outline: 2px solid var(--focus); outline-offset: -1px; }
+        .hole {
+            width: 53%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+            border: 1px solid color-mix(in srgb, var(--groove) 58%, var(--wood));
+            background: color-mix(in srgb, var(--wood) 89%, var(--groove));
+            box-shadow: inset 0 1px 2px #38271d24;
+        }
+        .piece {
+            position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+            border: 1px solid #1e211860; box-shadow: 0 2px 3px #2a201866, inset 0 0 0 1px #ffffff24;
+        }
+        .piece.human, .swatch.human { background: radial-gradient(circle at 33% 27%, #abdeca, var(--jade) 43%, #175447 87%); }
+        .piece.ai, .swatch.ai { background: radial-gradient(circle at 33% 27%, #f8baa5, var(--coral) 43%, #7c2c29 87%); }
+        .spot.movable .piece { outline: 1px solid var(--route); outline-offset: 1px; }
+        .spot.selected .piece { outline: 2px solid var(--focus); outline-offset: 2px; }
+        .spot.destination .hole { border: 0; width: 36%; background: var(--route); box-shadow: 0 0 0 3px color-mix(in srgb, var(--route) 23%, transparent); }
+        .spot.last-to .piece { outline: 1px solid var(--route); outline-offset: 2px; }
+        .spot.moving { z-index: 2; }
+        .scoreboard {
+            display: flex; justify-content: space-between; gap: 6px; margin-top: 8px;
+            color: var(--ink-muted); font-size: .75rem; font-weight: 650;
+        }
+        .score { display: flex; align-items: center; gap: 6px; }
+        .score strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+        .swatch { width: 13px; height: 13px; border-radius: 50%; }
+        .board[data-win] .field::after {
+            content: attr(data-win); position: absolute; inset: 43% 20% auto; z-index: 4; padding: 8px;
+            border-radius: var(--radius-sm); text-align: center; font-weight: 800;
+            color: var(--accent-ink); background: var(--accent); box-shadow: var(--shadow); pointer-events: none;
+        }
+        @media (max-width: 410px) {
+            .toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+            .setup { flex: 1 0 auto; }
+            .actions { margin-left: auto; }
+            .action { padding-inline: 7px; }
+            select { padding-inline: 6px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .status.thinking::after { animation: none; } }
+    </style>
+    <div class="toolbar">
+        <div class="setup">
+            <div class="control"><span class="size-label"></span><offline-segmented class="size"></offline-segmented></div>
+            <label class="control"><span class="difficulty-label"></span><select class="difficulty">
+                <option value="easy"></option><option value="medium"></option><option value="hard"></option>
+            </select></label>
+        </div>
+        <div class="actions"><button class="action undo" type="button"></button><button class="action new" type="button"></button></div>
+    </div>
+    <p class="warning" hidden></p>
+    <p class="status" role="status"></p>
+    <button class="action retry" type="button" hidden></button>
+    <div class="board" role="group">
+        <div class="field">
+            <svg aria-hidden="true"><polygon class="star"/><polygon class="camp human-camp"/><polygon class="camp ai-camp"/>
+                <path class="lines"/><polyline class="route last"/><polyline class="route preview"/>
+            </svg>
+            <div class="spots"></div>
+        </div>
+        <div class="scoreboard" role="group">
+            <span class="score"><i class="swatch human" aria-hidden="true"></i><span class="human-label"></span><strong class="human-count"></strong></span>
+            <span class="score"><i class="swatch ai" aria-hidden="true"></i><span class="ai-label"></span><strong class="ai-count"></strong></span>
+        </div>
+    </div>
+</template>
+
+<script>
+(() => {
+    const id = 'chinesecheckers'
+    const difficulties = ['easy', 'medium', 'hard']
+    const rowHeight = Math.sqrt(3)
+
+    OfflineGames.wasm.defineElement(id, `${id}-game`, class extends HTMLElement {
+        constructor() {
+            super()
+            const shadow = this.attachShadow({mode: 'open'})
+            shadow.append(document.getElementById(`${id}-template`).content.cloneNode(true))
+            this.$ = selector => shadow.querySelector(selector)
+            this.engine = OfflineGames.ChineseCheckers
+            this.t = OfflineGames.i18n.t
+            this.selected = null
+        }
+
+        connectedCallback() {
+            if (!this.state) {
+                this.state = this.load()
+                this.localize()
+                this.bind()
+                this.buildBoard()
+            }
+            this.render()
+            this.requestAI()
+        }
+
+        disconnectedCallback() { this.cancelActivity() }
+
+        fresh(size = 'standard', difficulty = 'medium') {
+            return {schema: 1, game: id, size, difficulty, seed: OfflineGames.runtime.randomSeed(),
+                board: this.engine.initialBoard(size), turn: this.engine.HUMAN, history: [], outcome: null}
+        }
+
+        load() {
+            const saved = OfflineGames.storage.read(id)
+            if (!saved || !this.engine.sizes.includes(saved.size) || !difficulties.includes(saved.difficulty) ||
+                !Array.isArray(saved.history) || saved.board?.length !== this.engine.geometry(saved.size).points.length) return this.fresh()
+            try {
+                const outcome = this.findOutcome(saved)
+                return {...saved, outcome}
+            } catch {
+                return this.fresh(saved.size, saved.difficulty)
+            }
+        }
+
+        save() {
+            OfflineGames.storage.write(id, this.state)
+            this.$('.warning').hidden = OfflineGames.storage.isAvailable()
+        }
+
+        localize() {
+            for (const [selector, key] of Object.entries({
+                '.size-label': 'chinesecheckersSize', '.difficulty-label': 'difficulty', '.undo': 'undo', '.new': 'newGame',
+                '.warning': 'storageWarning', '.retry': 'retry', '.human-label': 'you', '.ai-label': 'opponent',
+            })) this.$(selector).textContent = this.t(key)
+            this.$('.board').setAttribute('aria-label', this.t(id))
+            this.$('.scoreboard').setAttribute('aria-label', this.t('chinesecheckersAtGoal'))
+            this.$('.size').setAttribute('options', JSON.stringify(this.engine.sizes.map(value => ({
+                value, label: this.t(value === 'small' ? 'chinesecheckersSmall' : 'chinesecheckersStandard'),
+            }))))
+            for (const option of this.$('.difficulty').options) option.textContent = this.t(option.value)
+            this.$('.warning').hidden = OfflineGames.storage.isAvailable()
+        }
+
+        bind() {
+            this.$('.new').onclick = () => this.newGame(this.state.size)
+            this.$('.undo').onclick = () => this.undo()
+            this.$('.retry').onclick = () => this.requestAI()
+            this.$('.difficulty').onchange = event => {
+                this.state.difficulty = event.target.value
+                this.save()
+                if (this.worker) {
+                    this.cancelActivity()
+                    this.requestAI()
+                }
+            }
+            this.$('.size').addEventListener('change', ({detail}) => {
+                if (detail.value !== this.state.size) this.newGame(detail.value)
+            })
+            const spots = this.$('.spots')
+            spots.onclick = event => {
+                const index = event.target.closest('.spot')?.dataset.index
+                if (index != null) this.choose(Number(index))
+            }
+            spots.onkeydown = event => this.navigate(event)
+            spots.onfocusin = event => {
+                const index = event.target.dataset.index
+                if (index == null) return
+                this.setFocus(Number(index))
+                this.preview(Number(index))
+            }
+            spots.onfocusout = () => this.preview()
+            spots.onpointerover = event => this.preview(Number(event.target.dataset.index))
+            spots.onpointerleave = () => this.preview()
+        }
+
+        buildBoard() {
+            const {rank, points, edges, pieces} = this.engine.geometry(this.state.size)
+            this.pieces = pieces
+            const h = 4 * rank * rowHeight, w = 6 * rank
+            const inset = 1.55
+            this.points = points.map(([x, y]) => [x + w / 2 + inset, h - y * rowHeight + inset])
+            this.lattice = points
+            this.width = w + 2 * inset
+            this.height = h + 2 * inset
+            this.$('.board').dataset.size = this.state.size
+            this.$('.field').style.setProperty('--spot-size', `${200 / this.width}%`)
+            this.$('svg').setAttribute('viewBox', `0 0 ${this.width} ${this.height}`)
+            const polygon = (selector, vertices) => this.$(selector).setAttribute('points', vertices
+                .map(([x, y]) => [x * rank + w / 2 + inset, y * rank * rowHeight + inset]).join(' '))
+            polygon('.star', [[0,0],[1,1],[3,1],[2,2],[3,3],[1,3],[0,4],[-1,3],[-3,3],[-2,2],[-3,1],[-1,1]])
+            polygon('.ai-camp', [[0,0],[1,1],[-1,1]])
+            polygon('.human-camp', [[0,4],[1,3],[-1,3]])
+            this.$('.lines').setAttribute('d', edges.map(([a, b]) => `M${this.points[a]}L${this.points[b]}`).join(''))
+            this.buttons = this.points.map(([x, y], index) => {
+                const button = document.createElement('button')
+                button.type = 'button'
+                button.className = 'spot'
+                button.dataset.index = index
+                button.tabIndex = -1
+                button.style.left = `${100 * x / this.width}%`
+                button.style.top = `${100 * y / this.height}%`
+                const hole = button.appendChild(document.createElement('span'))
+                hole.className = 'hole'
+                const piece = button.appendChild(document.createElement('span'))
+                piece.className = 'piece'
+                return button
+            })
+            this.$('.spots').replaceChildren(...this.buttons)
+            this.focusIndex = null
+            this.setFocus(pieces - 1)
+        }
+
+        setFocus(index) {
+            if (this.focusIndex != null) this.buttons[this.focusIndex].tabIndex = -1
+            this.focusIndex = index
+            this.buttons[index].tabIndex = 0
+        }
+
+        navigate(event) {
+            if (event.key === 'Escape') {
+                this.selected = null
+                this.render()
+                return
+            }
+            const index = Number(event.target.dataset.index)
+            const delta = {ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,1], ArrowDown: [0,-1]}[event.key]
+            if (!delta || !this.lattice[index]) return
+            event.preventDefault()
+            const [x, y] = this.lattice[index], [dx, dy] = delta
+            let nearest = -1, distance = Infinity
+            this.lattice.forEach(([nx, ny], candidate) => {
+                if (dy ? (ny - y) * dy <= 0 : ny !== y || (nx - x) * dx <= 0) return
+                const score = (nx - x) ** 2 + 3 * (ny - y) ** 2
+                if (score < distance) { nearest = candidate; distance = score }
+            })
+            if (nearest >= 0) this.buttons[nearest].focus()
+        }
+
+        trace(selector, move) {
+            this.$(selector).setAttribute('points', move ? [move.from, ...move.path].map(i => this.points[i]).join(' ') : '')
+        }
+
+        preview(index) {
+            const move = this.legal.find(mv => mv.from === this.selected && mv.to === index)
+            this.trace('.route.preview', move)
+            this.$('.route.last').style.visibility = move ? 'hidden' : ''
+        }
+
+        choose(index) {
+            if (!this.humanTurn()) return
+            const move = this.legal.find(mv => mv.from === this.selected && mv.to === index)
+            if (move) return this.commit(move)
+            this.selected = this.selected !== index && this.legal.some(mv => mv.from === index) ? index : null
+            this.render()
+        }
+
+        humanTurn() { return this.state.turn === this.engine.HUMAN && !this.state.outcome && !this.animation }
+
+        findOutcome({board, turn, history}) {
+            const key = this.engine.positionKey(board, turn)
+            const repetitions = 1 + history.filter(entry => entry.key === key).length
+            const outcome = this.engine.status(board, turn, repetitions)
+            return outcome.ended ? outcome : null
+        }
+
+        commit(move) {
+            const state = this.state
+            const board = this.engine.applyMove(state.board, state.turn, move)
+            state.history.push({board: state.board, side: state.turn, key: this.engine.positionKey(state.board, state.turn), move})
+            state.board = board
+            state.turn = state.turn === this.engine.HUMAN ? this.engine.AI : this.engine.HUMAN
+            state.outcome = this.findOutcome(state)
+            this.selected = null
+            this.save()
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                this.render()
+                this.requestAI()
+                return
+            }
+
+            const destination = this.buttons[move.to]
+            const [endX, endY] = this.points[move.to]
+            const field = this.$('.field')
+            const piece = destination.querySelector('.piece')
+            const frames = [move.from, ...move.path].map(index => {
+                const [x, y] = this.points[index]
+                return {transform: `translate(${(x - endX) * field.clientWidth / this.width}px, ${(y - endY) * field.clientHeight / this.height}px)`}
+            })
+            const animation = piece.animate(frames, {duration: Math.min(100 * move.path.length + 75, 750), easing: 'ease-out'})
+            destination.classList.add('moving')
+            this.animation = animation
+            this.render()
+            animation.onfinish = () => {
+                if (this.animation !== animation) return
+                this.animation = null
+                this.render()
+                this.requestAI()
+            }
+        }
+
+        requestAI() {
+            if (this.state.turn !== this.engine.AI || this.state.outcome || this.worker || this.animation) return
+            this.aiFailed = false
+            const fail = () => {
+                this.cancelActivity()
+                this.aiFailed = true
+                this.render()
+            }
+            try {
+                const worker = OfflineGames.runtime.createWorker(`${id}-worker-payload`)
+                this.worker = worker
+                worker.onerror = () => { if (this.worker === worker) fail() }
+                worker.onmessage = ({data}) => {
+                    if (this.worker !== worker) return
+                    if (!data.move) return fail()
+                    const move = this.legal.find(mv => mv.from === data.move.from && mv.to === data.move.to)
+                    if (!move) return fail()
+                    this.cancelActivity()
+                    this.commit(move)
+                }
+                const {board, turn, history, seed, difficulty} = this.state
+                worker.postMessage({board, side: turn, difficulty, options: {
+                    seed: OfflineGames.runtime.moveSeed(seed, history.length),
+                    positions: history.map(({board, side}) => ({board, side})),
+                }})
+            } catch {
+                fail()
+            }
+            this.render()
+        }
+
+        cancelActivity() {
+            this.worker?.terminate()
+            this.worker = null
+            this.animation?.cancel()
+            this.animation = null
+        }
+
+        newGame(size) {
+            if (this.state.history.length && !this.state.outcome && !confirm(this.t('confirmNew'))) {
+                this.$('.size').setValue(this.state.size)
+                return
+            }
+            this.cancelActivity()
+            this.selected = null
+            this.aiFailed = false
+            const changed = size !== this.state.size
+            this.state = this.fresh(size, this.state.difficulty)
+            if (changed) this.buildBoard()
+            this.save()
+            this.render()
+        }
+
+        undo() {
+            const {history} = this.state
+            const index = history.findLastIndex(entry => entry.side === this.engine.HUMAN)
+            if (index < 0) return
+            this.cancelActivity()
+            this.selected = null
+            this.aiFailed = false
+            Object.assign(this.state, {board: history[index].board, turn: this.engine.HUMAN, outcome: null})
+            history.length = index
+            this.save()
+            this.render()
+        }
+
+        statusText() {
+            const {outcome, turn} = this.state
+            if (outcome?.reason === 'repetition') return this.t('chinesecheckersDrawRepetition')
+            if (outcome) return this.t(outcome.winner === this.engine.HUMAN ? 'youWin' : outcome.winner ? 'aiWins' : 'draw')
+            if (this.aiFailed) return this.t('aiUnavailable')
+            if (turn === this.engine.AI) return this.t('aiThinking')
+            return this.t(this.selected == null ? 'yourTurn' : 'chinesecheckersDestination')
+        }
+
+        render() {
+            const {board, size, turn, outcome, difficulty, history} = this.state
+            const {HUMAN, AI} = this.engine
+            const last = history.at(-1)?.move
+            this.legal = outcome ? [] : this.engine.legalMoves(board, turn)
+            const active = this.humanTurn()
+            const movable = new Set(active ? this.legal.map(mv => mv.from) : [])
+            const destinations = new Set(active ? this.legal.filter(mv => mv.from === this.selected).map(mv => mv.to) : [])
+            if (active && !movable.has(this.focusIndex) && !this.shadowRoot.activeElement?.matches('.spot')) {
+                this.setFocus(movable.values().next().value ?? this.focusIndex)
+            }
+            this.buttons.forEach((button, index) => {
+                const side = board[index]
+                const selected = this.selected === index, legal = destinations.has(index)
+                button.classList.toggle('selected', selected)
+                button.classList.toggle('movable', this.selected == null && movable.has(index))
+                button.classList.toggle('destination', legal)
+                button.classList.toggle('last-to', last?.to === index && !this.animation)
+                if (!this.animation) button.classList.remove('moving')
+                const piece = button.querySelector('.piece')
+                piece.hidden = side === this.engine.EMPTY
+                piece.classList.toggle('human', side === HUMAN)
+                piece.classList.toggle('ai', side === AI)
+                const labels = [this.t(side === HUMAN ? 'chinesecheckersJade' : side === AI ? 'chinesecheckersCoral' : 'empty')]
+                if (selected) labels.push(this.t('selected'))
+                if (legal) labels.push(this.t('legalMove'))
+                if (last?.to === index) labels.push(this.t('lastMove'))
+                button.setAttribute('aria-label', `${index + 1} · ${labels.join(', ')}`)
+                if (side === HUMAN && active) button.setAttribute('aria-pressed', String(selected))
+                else button.removeAttribute('aria-pressed')
+            })
+            this.trace('.route.last', last)
+            this.preview()
+            this.$('.size').setValue(size)
+            this.$('.difficulty').value = difficulty
+            this.$('.undo').disabled = !history.length
+            this.$('.retry').hidden = !this.aiFailed
+            const status = this.$('.status')
+            status.textContent = this.statusText()
+            status.classList.toggle('thinking', Boolean(this.worker))
+            const gameBoard = this.$('.board'), field = this.$('.field')
+            if (outcome?.winner === HUMAN && !this.animation) gameBoard.dataset.win = field.dataset.win = status.textContent
+            else { delete gameBoard.dataset.win; delete field.dataset.win }
+            const count = (cells, side) => `${cells.filter(cell => cell === side).length}/${this.pieces}`
+            this.$('.human-count').textContent = count(board.slice(-this.pieces), HUMAN)
+            this.$('.ai-count').textContent = count(board.slice(0, this.pieces), AI)
+        }
+    })
+})()
+</script>

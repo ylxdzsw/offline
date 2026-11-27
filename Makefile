@@ -14,6 +14,7 @@ GAMES := \
 	chess \
 	reversi \
 	checkers \
+	chinesecheckers \
 	backgammon \
 	huarong \
 	sliding \

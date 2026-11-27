@@ -43,6 +43,7 @@
     .game-gallery article[data-game="chess"]   .preview { color: var(--ink); background: color-mix(in srgb, var(--board-dark) 35%, var(--bg-elevated)); }
     .game-gallery article[data-game="reversi"] .preview { color: var(--stone-white); background: color-mix(in srgb, var(--board-felt) 70%, var(--bg-elevated)); }
     .game-gallery article[data-game="checkers"] .preview { color: var(--piece-white); background: color-mix(in srgb, var(--board-dark) 48%, var(--bg-elevated)); }
+    .game-gallery article[data-game="chinesecheckers"] .preview { background: color-mix(in srgb, var(--board-wood) 46%, var(--bg-elevated)); }
     .game-gallery article[data-game="backgammon"] .preview { color: #f4e6cf; background: color-mix(in srgb, #a75c42 68%, var(--bg-elevated)); }
     .game-gallery article[data-game="huarong"] .preview { color: var(--piece-red); background: color-mix(in srgb, var(--board-wood) 62%, var(--bg-elevated)); }
     .game-gallery article[data-game="sliding"] .preview { color: var(--ink); background: color-mix(in srgb, var(--accent) 9%, var(--bg-elevated)); }
@@ -197,6 +198,8 @@
         bottom: 7px; left: 7px; border: 1px solid #090b0b;
         background: radial-gradient(circle at 35% 27%, #59605e, #111414 70%);
     }
+    .game-gallery .chinesecheckers-mark { display: block; width: 64px; height: 68px; }
+    .game-gallery .chinesecheckers-mark svg { display: block; width: 100%; height: 100%; }
     .game-gallery .backgammon-mark {
         position: relative; width: 68px; height: 54px; overflow: hidden;
         border: 3px solid #613628; border-radius: 5px; background: #b8734f;
@@ -440,6 +443,7 @@
             chess:   '<span class="chess-mark"><i></i><i></i><i></i><i></i></span>',
             reversi: '<span class="reversi-mark">' + '<i></i>'.repeat(16) + '</span>',
             checkers: '<span class="checkers-mark"></span>',
+            chinesecheckers: '<span class="chinesecheckers-mark"><svg viewBox="0 0 64 68" xmlns="http://www.w3.org/2000/svg"><polygon points="32,3 41,18.5 59,18.5 50,34 59,49.5 41,49.5 32,65 23,49.5 5,49.5 14,34 5,18.5 23,18.5" fill="#eed6ae" stroke="#966e50" stroke-width="2" stroke-linejoin="round"/><path d="M14 34H50M23 18.5L41 49.5M41 18.5L23 49.5" stroke="#966e50" opacity=".6"/><g fill="#317f6c"><circle cx="32" cy="54" r="3.7"/><circle cx="27" cy="45" r="3.7"/><circle cx="37" cy="45" r="3.7"/></g><g fill="#b64b42"><circle cx="32" cy="14" r="3.7"/><circle cx="27" cy="23" r="3.7"/><circle cx="37" cy="23" r="3.7"/></g></svg></span>',
             backgammon: '<span class="backgammon-mark"><i></i><i></i><i></i><i></i><i></i></span>',
             huarong: '<span class="huarong-mark"><i class="cao"></i><i class="guan"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></span>',
             sliding: '<span class="sliding-mark">' + Array.from({length: 16}, (_, index) => `<i>${index < 15 ? index + 1 : ''}</i>`).join('') + '</span>',

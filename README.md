@@ -11,6 +11,7 @@ A mobile-first bilingual collection of classic board and puzzle games that remai
 - Full orthodox Chess against an on-device AI
 - Reversi with legal-move hints and a mobility-aware on-device AI
 - English Draughts with compulsory multi-jumps and an on-device AI
+- Chinese Checkers with symmetric long jumps on Small and Standard star boards
 - Five-point Backgammon with the doubling cube, Crawford rule, and expectiminimax AI
 - Huarong Dao with three layouts and optimal on-device path hints
 - Sliding Puzzle with solvable 3×3, classic 4×4, and 5×5 boards
