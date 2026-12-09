@@ -51,7 +51,7 @@
     .game-gallery article[data-game="minesweeper"] .preview { color: var(--ink); background: color-mix(in srgb, var(--selected) 14%, var(--bg-elevated)); }
     .game-gallery article[data-game="solitaire"] .preview { color: #fff; background: color-mix(in srgb, #246449 78%, var(--bg-elevated)); }
     .game-gallery article[data-game="spider"] .preview { color: #fff; background: color-mix(in srgb, #174633 82%, var(--bg-elevated)); }
-    /* Preview marks — unchanged */
+    /* Preview marks */
     .game-gallery .xiangqi-mark {
         display: grid; width: 56px; height: 56px;
         border: 2px solid currentColor; border-radius: 50%;
@@ -60,19 +60,6 @@
         background: var(--piece-face);
         box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
     }
-    .game-gallery .gomoku-mark {
-        position: relative; width: 62px; height: 62px;
-        background-image: linear-gradient(var(--board-wood-line) 1px, transparent 1px),
-                          linear-gradient(90deg, var(--board-wood-line) 1px, transparent 1px);
-        background-size: 15.5px 15.5px;
-        background-color: color-mix(in srgb, var(--board-wood) 70%, transparent);
-        border-radius: 4px;
-    }
-    .game-gallery .gomoku-mark::before, .game-gallery .gomoku-mark::after {
-        position: absolute; width: 16px; height: 16px; border-radius: 50%; content: "";
-    }
-    .game-gallery .gomoku-mark::before { top: 8px; left: 8px; background: radial-gradient(circle at 35% 30%, #4a4a48, var(--stone-black) 70%); }
-    .game-gallery .gomoku-mark::after  { right: 8px; bottom: 8px; border: 1px solid var(--stone-white-edge); background: radial-gradient(circle at 35% 30%, #fff, var(--stone-white) 72%); }
     .game-gallery .go-mark {
         position: relative; width: 50px; height: 50px;
         border-right: 1px solid currentColor; border-bottom: 1px solid currentColor;
@@ -156,17 +143,8 @@
         right: 3px; bottom: 4px; color: var(--piece-red); background: var(--piece-face);
     }
     .game-gallery .chess-mark {
-        position: relative; display: grid; width: 58px; height: 58px;
-        grid-template: repeat(2, 1fr) / repeat(2, 1fr);
-        overflow: hidden; border: 2px solid var(--border-strong); border-radius: 4px;
-    }
-    .game-gallery .chess-mark i:nth-child(1), .game-gallery .chess-mark i:nth-child(4) { background: var(--board-dark); }
-    .game-gallery .chess-mark i:nth-child(2), .game-gallery .chess-mark i:nth-child(3) { background: var(--board-light); }
-    .game-gallery .chess-mark::after {
-        position: absolute; inset: 0; display: grid; place-items: center;
-        color: var(--ink); content: "♘";
-        font-family: var(--font-display); font-size: 2rem; font-weight: 700;
-        text-shadow: 0 1px color-mix(in srgb, var(--bg-surface) 70%, transparent);
+        border: 2px solid var(--border-strong); border-radius: 4px;
+        background: conic-gradient(var(--board-light) 25%, var(--board-dark) 0 50%, var(--board-light) 0 75%, var(--board-dark) 0);
     }
     .game-gallery .reversi-mark {
         display: grid; width: 64px; height: 64px;
@@ -200,33 +178,6 @@
     }
     .game-gallery .chinesecheckers-mark { display: block; width: 64px; height: 68px; }
     .game-gallery .chinesecheckers-mark svg { display: block; width: 100%; height: 100%; }
-    .game-gallery .backgammon-mark {
-        position: relative; width: 68px; height: 54px; overflow: hidden;
-        border: 3px solid #613628; border-radius: 5px; background: #b8734f;
-        box-shadow: inset 0 0 8px rgba(47,20,12,.28);
-    }
-    .game-gallery .backgammon-mark::before, .game-gallery .backgammon-mark::after {
-        position: absolute; right: 4px; left: 4px; height: 43%; content: "";
-        background: repeating-conic-gradient(from 153deg at 8.333% 0, #e7ba78 0 27deg, #7d3931 28deg 55deg, transparent 56deg 60deg);
-    }
-    .game-gallery .backgammon-mark::before { top: 0; }
-    .game-gallery .backgammon-mark::after { bottom: 0; transform: rotate(180deg); }
-    .game-gallery .backgammon-mark i {
-        position: absolute; z-index: 2; width: 12px; height: 12px; border-radius: 50%;
-        box-shadow: 0 1px 2px rgba(30,12,8,.42);
-    }
-    .game-gallery .backgammon-mark i:nth-child(1), .game-gallery .backgammon-mark i:nth-child(2) {
-        top: 2px; right: 5px; border: 1px solid #8d826e; background: #efe5cf;
-    }
-    .game-gallery .backgammon-mark i:nth-child(2) { top: 12px; }
-    .game-gallery .backgammon-mark i:nth-child(3), .game-gallery .backgammon-mark i:nth-child(4) {
-        bottom: 2px; left: 5px; border: 1px solid #221c1a; background: #342c29;
-    }
-    .game-gallery .backgammon-mark i:nth-child(4) { bottom: 12px; }
-    .game-gallery .backgammon-mark i:nth-child(5) {
-        top: 20px; left: 27px; width: 10px; height: 10px; border: 1px solid #7f735e;
-        border-radius: 3px; background: #f1e6cc;
-    }
     .game-gallery .huarong-mark {
         position: relative; width: 52px; height: 64px; border: 2px solid var(--board-wood-edge);
         border-radius: 5px; background: var(--board-wood); box-shadow: inset 0 0 8px rgba(60,35,15,.16);
@@ -259,31 +210,7 @@
     .game-gallery .sliding-mark i:last-child {
         border: 0; background: transparent; box-shadow: none;
     }
-    .game-gallery .rubiks-mark {
-        position: relative; width: 62px; height: 62px;
-        filter: drop-shadow(0 5px 5px rgba(0,0,0,.22));
-    }
-    .game-gallery .rubiks-mark i {
-        position: absolute; display: block; border: 0;
-        background-size: 100% 33.333%, 33.333% 100%;
-        background-repeat: repeat;
-        background-image:
-            linear-gradient(#08090b 3px, transparent 3px),
-            linear-gradient(90deg, #08090b 3px, transparent 3px);
-        filter: drop-shadow(0 0 1px #08090b);
-    }
-    .game-gallery .rubiks-mark .top {
-        top: 1px; left: 3px; width: 56px; height: 29px; background-color: #f4f5f7;
-        clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-    }
-    .game-gallery .rubiks-mark .front {
-        top: 24px; left: 3px; width: 29px; height: 37px; background-color: #00a651;
-        clip-path: polygon(0 0, 100% 14%, 100% 100%, 0 84%);
-    }
-    .game-gallery .rubiks-mark .side {
-        top: 24px; right: 3px; width: 29px; height: 37px; background-color: #c41e3a;
-        clip-path: polygon(0 14%, 100% 0, 100% 84%, 0 100%);
-    }
+    .game-gallery .rubiks-mark svg { display: block; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .22)); }
     .game-gallery .nonogram-mark {
         display: grid; width: 64px; height: 64px; box-sizing: border-box;
         grid-template: 12px repeat(5, minmax(0, 1fr)) / 12px repeat(5, minmax(0, 1fr));
@@ -317,8 +244,8 @@
         background: linear-gradient(145deg, var(--bg-surface), var(--bg-muted));
         box-shadow: inset 1px 1px rgba(255,255,255,.4), inset -1px -1px rgba(0,0,0,.12);
     }
-    .game-gallery .minesweeper-mark i.one { color: #2567a8; }
-    .game-gallery .minesweeper-mark i.two { color: #31713d; }
+    .game-gallery .minesweeper-mark i.one { color: light-dark(#2567a8, #8bc3ff); }
+    .game-gallery .minesweeper-mark i.two { color: light-dark(#31713d, #90d59a); }
     .game-gallery .minesweeper-mark i.flag { color: var(--danger); }
     .game-gallery .solitaire-mark {
         position: relative; width: 66px; height: 64px;
@@ -434,20 +361,56 @@
             : 'No connection needed. Pick a classic and play anywhere.'
         const marks = {
             xiangqi: '<span class="xiangqi-mark">棋</span>',
-            wuziqi:  '<span class="gomoku-mark"></span>',
+            wuziqi: `<svg width="62" height="62" viewBox="0 0 62 62">
+                <rect x=".5" y=".5" width="61" height="61" rx="4" fill="var(--board-wood)" stroke="var(--board-wood-edge)"/>
+                <path d="M7 7H55V55H7Z M19 7V55 M31 7V55 M43 7V55 M7 19H55 M7 31H55 M7 43H55" fill="none" stroke="currentColor" opacity=".7"/>
+                <g fill="var(--stone-white)" stroke="var(--stone-white-edge)">
+                    <circle cx="19" cy="19" r="5"/><circle cx="31" cy="19" r="5"/>
+                    <circle cx="31" cy="43" r="5"/><circle cx="43" cy="43" r="5"/>
+                </g>
+                <g fill="var(--stone-black)">
+                    <circle cx="7" cy="55" r="5.5"/><circle cx="19" cy="43" r="5.5"/><circle cx="31" cy="31" r="5.5"/>
+                    <circle cx="43" cy="19" r="5.5"/><circle cx="55" cy="7" r="5.5"/>
+                </g>
+            </svg>`,
             go: '<span class="go-mark"><i></i><i></i><i></i><i></i></span>',
             sudoku:  '<span class="sudoku-mark"><i>8</i><i></i><i>2</i><i></i><i>5</i><i></i><i>1</i><i></i><i>9</i></span>',
             '2048':  '<span class="game2048-mark"><i></i><i data-value="2">2</i><i></i><i data-value="4">4</i><i data-value="2">2</i><i></i><i data-value="8">8</i><i></i><i></i><i data-value="4">4</i><i></i><i></i><i data-value="16">16</i><i></i><i></i><i></i></span>',
             junqi:   '<span class="junqi-mark"><i>司</i><i>旗</i><i>工</i><i>弹</i><i>师</i><i>雷</i></span>',
             doushouqi: '<span class="doushouqi-mark"><i>鼠</i><i>象</i><i>狮</i></span>',
-            chess:   '<span class="chess-mark"><i></i><i></i><i></i><i></i></span>',
+            chess: `<svg class="chess-mark" width="58" height="58" viewBox="0 0 48 48" fill="var(--piece-white)" stroke="#302e28" stroke-width="1.5" stroke-linejoin="round">
+                <path d="M13 37c0-13 5-18 13-25l-3-6c11 2 17 11 15 22l-8-5-8 5 9 4 3 5z"/>
+                <circle cx="29" cy="13" r="1.7" fill="#302e28" stroke="none"/><path d="M10 43h28l-4-7H14z"/>
+            </svg>`,
             reversi: '<span class="reversi-mark">' + '<i></i>'.repeat(16) + '</span>',
             checkers: '<span class="checkers-mark"></span>',
             chinesecheckers: '<span class="chinesecheckers-mark"><svg viewBox="0 0 64 68" xmlns="http://www.w3.org/2000/svg"><polygon points="32,3 41,18.5 59,18.5 50,34 59,49.5 41,49.5 32,65 23,49.5 5,49.5 14,34 5,18.5 23,18.5" fill="#eed6ae" stroke="#966e50" stroke-width="2" stroke-linejoin="round"/><path d="M14 34H50M23 18.5L41 49.5M41 18.5L23 49.5" stroke="#966e50" opacity=".6"/><g fill="#317f6c"><circle cx="32" cy="54" r="3.7"/><circle cx="27" cy="45" r="3.7"/><circle cx="37" cy="45" r="3.7"/></g><g fill="#b64b42"><circle cx="32" cy="14" r="3.7"/><circle cx="27" cy="23" r="3.7"/><circle cx="37" cy="23" r="3.7"/></g></svg></span>',
-            backgammon: '<span class="backgammon-mark"><i></i><i></i><i></i><i></i><i></i></span>',
+            backgammon: `<svg width="70" height="54" viewBox="0 0 70 54">
+                <rect x="1.5" y="1.5" width="67" height="51" rx="4" fill="#b8734f" stroke="#613628" stroke-width="3"/>
+                <path d="M35 3V51" stroke="#613628" stroke-width="4"/>
+                <g id="gallery-backgammon-row">
+                    <g id="gallery-backgammon-points" transform="translate(3 3)">
+                        <path d="M0 0h5L2.5 18Z M10 0h5l-2.5 18Z M20 0h5l-2.5 18Z" fill="#f0c785"/>
+                        <path d="M5 0h5l-2.5 18Z M15 0h5l-2.5 18Z M25 0h5l-2.5 18Z" fill="#77392e"/>
+                    </g>
+                    <use href="#gallery-backgammon-points" x="34"/>
+                </g>
+                <use href="#gallery-backgammon-row" transform="rotate(180 35 27)"/>
+                <g fill="#f6e9d1" stroke="#796553"><circle cx="59.5" cy="7.5" r="4"/><circle cx="59.5" cy="15.5" r="4"/></g>
+                <g fill="#3a302b" stroke="#251f1c"><circle cx="10.5" cy="46.5" r="4"/><circle cx="10.5" cy="38.5" r="4"/></g>
+                <g transform="rotate(-12 46 27)">
+                    <rect x="40.5" y="21.5" width="11" height="11" rx="2" fill="#fff4de" stroke="#654b37"/>
+                    <g fill="#392d27"><circle cx="43.5" cy="24.5" r="1.1"/><circle cx="46" cy="27" r="1.1"/><circle cx="48.5" cy="29.5" r="1.1"/></g>
+                </g>
+            </svg>`,
             huarong: '<span class="huarong-mark"><i class="cao"></i><i class="guan"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></span>',
             sliding: '<span class="sliding-mark">' + Array.from({length: 16}, (_, index) => `<i>${index < 15 ? index + 1 : ''}</i>`).join('') + '</span>',
-            rubiks: '<span class="rubiks-mark"><i class="top"></i><i class="front"></i><i class="side"></i></span>',
+            rubiks: `<span class="rubiks-mark"><svg width="64" height="64" viewBox="0 0 64 64" stroke="#161919" stroke-width="2" stroke-linejoin="round">
+                <path fill="#f4f5f7" d="M5 17 32 2 59 17 32 32Z"/>
+                <path fill="#00a651" d="M5 17 32 32V62L5 47Z"/>
+                <path fill="#c41e3a" d="M32 32 59 17V47L32 62Z"/>
+                <path fill="none" d="M14 52V22L41 7 M23 57V27L50 12 M41 57V27L14 12 M50 52V22L23 7 M5 27l27 15 27-15 M5 37l27 15 27-15"/>
+            </svg></span>`,
             nonogram: '<span class="nonogram-mark">' + [
                 '', '2', '4', '5', '4', '2',
                 '3', 0, 1, 1, 1, 0,
